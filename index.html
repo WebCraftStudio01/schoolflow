@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SchoolFlow Admin</title>
+<style>
+:root{--navy:#112b46;--blue:#347fe2;--bg:#f4f7fb;--line:#e5ebf2;--muted:#718096}*{box-sizing:border-box}body{margin:0;font:14px system-ui,Arial;color:#1d2d3d;background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}.side{width:235px;background:var(--navy);color:white;padding:22px 14px;flex-shrink:0}.brand{font-size:19px;font-weight:750;padding:5px 10px 25px}.brand small{display:block;color:#a9bfd2;font-size:11px;font-weight:400}.navlabel{font-size:10px;color:#92a9bd;letter-spacing:1.5px;padding:15px 10px 7px}.nav button{display:block;width:100%;border:0;background:none;color:#d3e0eb;text-align:left;padding:11px;border-radius:8px;margin:2px 0}.nav button.active,.nav button:hover{background:#ffffff20;color:white}.main{flex:1;min-width:0}.top{height:66px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top b{font-size:15px}.admin{color:var(--muted);font-size:12px}.content{padding:27px;max-width:1400px;margin:auto}.welcome,.pagehead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.welcome h1,.pagehead h1{font-size:25px;margin:0 0 5px}.welcome p{margin:0;color:var(--muted)}.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:10px 15px;font-weight:650}.outline{background:white;border:1px solid var(--line);padding:9px 12px;border-radius:8px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card,.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #142b4208}.stat label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin:9px 0 2px}.stat small,.sub{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.card{margin-bottom:16px;min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.card h2{font-size:15px;margin:0}.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eff2f6}.row:last-child{border:0}.row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#e8f7f0;color:#16815c;font-weight:700}.yellow{background:#fff3dc;color:#9a690e}.bars{height:150px;display:flex;align-items:end;gap:15px;border-bottom:1px solid var(--line);padding:10px}.barcol{flex:1;text-align:center;color:var(--muted);font-size:10px}.bar{margin:6px auto 7px;width:30px;border-radius:5px 5px 0 0;background:linear-gradient(#72b1ff,#347fe2)}.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{background:white;border:1px solid var(--line);border-radius:9px;text-align:left;padding:12px}.quick button:hover{border-color:#8db9ef}.quick b{display:block;font-size:12px;margin-top:5px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1f5;font-size:12px}th{font-size:10px;color:var(--muted);text-transform:uppercase}input,select{padding:10px;border:1px solid var(--line);border-radius:8px;background:white}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.search{min-width:220px}.modalback{position:fixed;inset:0;background:#07182c99;display:grid;place-items:center;padding:15px;z-index:9}.modal{background:white;padding:22px;border-radius:14px;width:min(470px,100%)}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input,.field select{width:100%}.actions{text-align:right;margin-top:18px}.toast{position:fixed;bottom:20px;right:20px;background:#173b59;color:white;padding:12px 16px;border-radius:8px;z-index:11}.menu{display:none}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media(max-width:650px){.side{position:fixed;z-index:8;top:0;bottom:0;left:-250px;transition:.2s}.side.open{left:0}.menu{display:inline-block;border:0;background:none;font-size:20px}.top{padding:0 14px}.content{padding:18px 13px}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.form{grid-template-columns:1fr}}
+</style>
+<style>.modal{max-height:92vh;overflow:auto}</style></head><body><div class="app">
+<aside class="side" id="side"><div class="brand">SchoolFlow<small>School Management System</small></div><nav class="nav"><button data-page="dashboard" class=active>Dashboard</button><button data-page="students">Students</button><button data-page="teachers">Teachers</button><button data-page="attendance">Attendance</button><button data-page="classes">Classes</button><button id="out">Log out</button></nav></aside>
+<div class="main"><header class="top"><button class="menu" id="menu" aria-label="Menu">☰</button><div class="admin">School Administrator</div></header><main class="content" id="content"></main></div></div><div id="modal"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='https://cttyvcrnfhxwlympnszw.supabase.co';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db,page='dashboard',students=[],teachers=[],sections=[];
+function toast(t){$('#toast').innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$('#toast').innerHTML='',5000)}
+function box(html){$('#modal').innerHTML='<div class="modalback"><form class="modal" id="f">'+html+'</form></div>'}
+const close_=()=>$('#modal').innerHTML='';
+const field=(id,label,type='text',req=false)=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${req?'required':''}></div>`;
+
+function askKey(){
+  box(`<h2>Connect database</h2><p class="sub">Supabase publishable key paste chey (sb_publishable_…). Secret key vaddu.</p>${field('k','Publishable key','text',true)}<div class="actions"><button class="primary">Connect</button></div>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const k=$('#k').value.trim();
+    if(!k.startsWith('sb_publishable_'))return toast('Key sb_publishable_ tho start avvali.');
+    localStorage.setItem('sf_key',k);location.reload()};
+}
+function login(){
+  box(`<h2>Admin login</h2><div class="form">${field('em','Email','email',true)}${field('pw','Password','password',true)}</div><div class="actions"><button type="button" class="outline" id="ck">Change key</button> <button class="primary">Log in</button></div>`);
+  $('#ck').onclick=()=>{localStorage.removeItem('sf_key');location.reload()};
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    const {error}=await db.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+    if(error)return toast('Login failed: '+error.message);
+    close_();load()};
+}
+async function load(){
+  const r=await Promise.all([
+    db.from('students').select('*').order('created_at',{ascending:false}),
+    db.from('teachers').select('*').order('created_at',{ascending:false}),
+    db.from('sections').select('id,section_name,class_levels(class_name,sort_order)')]);
+  const bad=r.find(x=>x.error);
+  if(bad)return toast('Data load avvaledu: '+bad.error.message);
+  [students,teachers,sections]=r.map(x=>x.data);
+  sections.sort((a,b)=>(a.class_levels?.sort_order-b.class_levels?.sort_order)||a.section_name.localeCompare(b.section_name));
+  render();
+}
+const secName=id=>{const s=sections.find(x=>x.id===id);return s?s.class_levels?.class_name+' - '+s.section_name:'—'};
+const acts=(tbl,id)=>`<td><button class="outline" onclick="edit('${tbl}','${esc(id)}')">Edit</button> <button class="outline" onclick="del('${tbl}','${esc(id)}')">Delete</button></td>`;
+function table(heads,rows,tbl,ids){return `<div class="tablewrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}${tbl?'<th>Actions</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}${tbl?acts(tbl,ids[i]):''}</tr>`).join('')||`<tr><td colspan="${heads.length}">Records levu. Add button tho modalupettu.</td></tr>`}</tbody></table></div>`}
+const head=(t,b='')=>`<div class="pagehead"><h1>${t}</h1>${b}</div>`;
+function render(){
+  const c=$('#content');
+  if(page==='dashboard')c.innerHTML=head('Dashboard')+`<div class="stats">${[['Students',students.length],['Teachers',teachers.length],['Classes',new Set(sections.map(s=>s.class_levels?.class_name)).size],['Sections',sections.length]].map(([l,v])=>`<div class="stat"><label>${l}</label><strong>${v}</strong></div>`).join('')}</div>`;
+  else if(page==='students')c.innerHTML=head('Students','<button class="primary" onclick="addStudent()">Add student</button>')+`<div class="card"><div class="toolbar"><input class="search" id="q" placeholder="Search name or admission number" oninput="filter()"></div><div id="list"></div></div>`,filter();
+  else if(page==='teachers')c.innerHTML=head('Teachers','<button class="primary" onclick="addTeacher()">Add teacher</button>')+`<div class="card">${table(['Name','Subject','Phone','Email'],teachers.map(t=>[t.full_name,t.subject,t.phone,t.email]),'teachers',teachers.map(t=>t.id))}</div>`;
+  else if(page==='attendance')attPage();
+  else if(page==='classes')c.innerHTML=head('Classes and sections')+`<div class="card">${table(['Class','Section','Students'],sections.map(s=>[s.class_levels?.class_name,s.section_name,students.filter(x=>x.class_section_id===s.id).length]))}</div>`;
+}
+let attDate=new Date().toLocaleDateString('en-CA'),attSec,attReq=0;
+function attPage(){
+  attSec=attSec||students[0]?.class_section_id||sections[0]?.id;
+  $('#content').innerHTML=head('Attendance')+`<div class="card"><div class="toolbar"><input type="date" id="ad" aria-label="Date" value="${attDate}"><select id="as" aria-label="Class and section">${sections.map(s=>`<option value="${s.id}" ${s.id===attSec?'selected':''}>${esc(secName(s.id))}</option>`).join('')}</select></div><div id="att"></div></div>`;
+  $('#ad').onchange=e=>{attDate=e.target.value;attList()};
+  $('#as').onchange=e=>{attSec=Number(e.target.value);attList()};
+  attList()}
+async function attList(){
+  const req=++attReq,date=attDate,box_=$('#att');
+  const l=students.filter(s=>s.class_section_id===attSec);
+  if(!date||!l.length){box_.innerHTML='<p>'+(date?'Ee class lo students levu.':'Date select chey.')+'</p>';return}
+  box_.innerHTML='<p>Loading…</p>';
+  const {data,error}=await db.from('attendance').select('student_id,status').eq('date',date).in('student_id',l.map(s=>s.id));
+  if(req!==attReq||!box_.isConnected)return;
+  if(error){box_.innerHTML='';return toast('Attendance load avvaledu: '+error.message)}
+  const saved=Object.fromEntries(data.map(a=>[a.student_id,a.status]));
+  box_.innerHTML=`<p class="sub">${data.length?'Saved: '+data.length+' / '+l.length:'Inka save cheyaledu'}</p><div class="tablewrap"><table><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>${l.map(s=>`<tr><td>${esc(s.full_name)}</td><td><select data-id="${esc(s.id)}" aria-label="Status">${['Present','Absent','Late','Leave'].map(o=>`<option ${saved[s.id]===o?'selected':''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><div class="actions"><button class="primary" id="asave">Save attendance</button></div>`;
+  $('#asave').onclick=async()=>{
+    const rows=[...box_.querySelectorAll('select')].map(x=>({student_id:x.dataset.id,date,status:x.value}));
+    const {error}=await db.from('attendance').upsert(rows,{onConflict:'student_id,date'});
+    if(error)return toast('Save avvaledu: '+error.message);
+    toast('Attendance saved');attList()}}
+function filter(){const q=$('#q').value.toLowerCase();
+  const l=students.filter(s=>(s.full_name+' '+s.admission_number).toLowerCase().includes(q));
+  $('#list').innerHTML=table(['Name','Admission no.','Class','Parent','Phone'],l.map(s=>[s.full_name,s.admission_number,secName(s.class_section_id),s.parent_name,s.parent_phone]),'students',l.map(s=>s.id))}
+function edit(tbl,id){
+  const old=(tbl==='students'?students:teachers).find(x=>x.id===id);
+  tbl==='students'?addStudent(old):addTeacher(old)}
+async function del(tbl,id){
+  const old=(tbl==='students'?students:teachers).find(x=>x.id===id);
+  if(!confirm('Delete '+old.full_name+'?'))return;
+  const {data,error}=await db.from(tbl).delete().eq('id',id).select();
+  if(error||!data.length)return toast('Delete avvaledu: '+(error?error.message:'permission ledu'));
+  await load();toast('Deleted')}
+function form(title,fields,tbl,old){
+  box(`<h2>${title}</h2><div class="form">${fields}</div><div class="actions"><button type="button" class="outline" onclick="close_()">Cancel</button> <button class="primary">Save</button></div>`);
+  if(old)for(const el of $('#f').querySelectorAll('input,select'))el.value=old[el.id]??'';
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    const row=old?{}:{id:crypto.randomUUID()};
+    for(const el of $('#f').querySelectorAll('input,select'))row[el.id]=el.value.trim()||null;
+    if(row.class_section_id)row.class_section_id=Number(row.class_section_id);
+    const {error}=old?await db.from(tbl).update(row).eq('id',old.id):await db.from(tbl).insert(row);
+    if(error)return toast('Save avvaledu: '+error.message);
+    close_();await load();toast('Saved')};
+}
+function addStudent(old){form(old?'Edit student':'Add student',field('full_name','Student name','text',true)+field('admission_number','Admission number','text',true)+`<div class="field"><label for="class_section_id">Class and section</label><select id="class_section_id" required>${sections.map(s=>`<option value="${s.id}">${esc(secName(s.id))}</option>`).join('')}</select></div>`+field('date_of_birth','Date of birth','date')+`<div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>`+field('parent_name','Parent name')+field('parent_phone','Parent phone','tel')+field('address','Address'),'students',old)}
+function addTeacher(old){form(old?'Edit teacher':'Add teacher',field('full_name','Teacher name','text',true)+field('subject','Subject')+field('phone','Phone','tel')+field('email','Email','email'),'teachers',old)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  if(b.id==='out')return db&&db.auth.signOut().then(()=>location.reload());
+  page=b.dataset.page;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
+  $('#side').classList.remove('open');render()});
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+(async()=>{
+  const key=localStorage.getItem('sf_key');
+  if(!window.supabase)return toast('Internet check chesi refresh chey.');
+  if(!key)return askKey();
+  db=supabase.createClient(URL_,key);
+  const {data}=await db.auth.getSession();
+  data.session?load():login();
+})();
+</script></body></html>
