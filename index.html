@@ -79,7 +79,21 @@ function marksPage(){
   markList()}
 function markList(){const q=$('#mq').value.toLowerCase();
   const l=marks.filter(m=>(stu(m.student_id)+' '+m.exam+' '+m.subject).toLowerCase().includes(q));
-  $('#mlist').innerHTML=table(['Student','Exam','Subject','Marks','Max'],l.map(m=>[stu(m.student_id),m.exam,m.subject,m.score,m.max_marks]),'marks',l.map(m=>m.id))}
+  $('#mlist').innerHTML=table(['Student','Exam','Subject','Marks','Max'],l.map(m=>[stu(m.student_id),m.exam,m.subject,m.score,m.max_marks]),'marks',l.map(m=>m.id));
+  document.querySelectorAll('#mlist tbody tr').forEach((tr,i)=>{
+    if(!l[i])return;
+    const b=document.createElement('button');
+    b.className='outline';b.textContent='✎';b.style.marginLeft='8px';
+    b.onclick=()=>editMax(l[i]);
+    tr.cells[4].appendChild(b)})}
+async function editMax(m){
+  const v=prompt('Max marks',m.max_marks);
+  if(v===null)return;
+  const n=Number(v);
+  if(!(n>0)||n<Number(m.score))return toast('Max marks tappu. Kanisam '+m.score+' undali, 0 kaadu.');
+  const {data,error}=await db.from('marks').update({max_marks:n}).eq('id',m.id).select();
+  if(error||!data.length)return toast('Save avvaledu: '+(error?error.message:'permission ledu'));
+  await load();toast('Saved')}
 function addMark(old){
   if(!students.length)return toast('Modata student add chey.');
   form(old?'Edit marks':'Add marks',`<div class="field"><label for="student_id">Student</label><select id="student_id" required>${opts()}</select></div>`+field('exam','Exam (ex: Half yearly)','text',true)+field('subject','Subject','text',true)+field('score','Marks','number',true)+field('max_marks','Max marks','number',true),'marks',old);
